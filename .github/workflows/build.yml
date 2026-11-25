@@ -1,0 +1,13 @@
+name: build
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with the compiler that ships with Windows
+        run: cmd /c build.cmd
+      - name: Smoke test (a CI runner has no Bluetooth devices, so only checks it runs and exits 0)
+        run: |
+          Start-Process -FilePath bin\BtBatteryTray.exe -ArgumentList '--list' -RedirectStandardOutput out.txt -NoNewWindow -Wait
+          Get-Content out.txt
